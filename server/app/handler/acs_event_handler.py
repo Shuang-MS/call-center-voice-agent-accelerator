@@ -24,6 +24,17 @@ class AcsEventHandler:
     """Handles ACS event processing and call answering logic."""
 
     def __init__(self, config):
+        self._credential = None
+        acs_connection_string = (config.get("ACS_CONNECTION_STRING") or "").strip()
+        if acs_connection_string:
+            self.acs_client = CallAutomationClient.from_connection_string(
+                acs_connection_string
+            )
+            logger.info(
+                "Initialized ACS CallAutomationClient using connection string auth"
+            )
+            return
+
         managed_identity_client_id = (
             config.get("AZURE_USER_ASSIGNED_IDENTITY_CLIENT_ID") or None
         )
@@ -32,6 +43,9 @@ class AcsEventHandler:
         )
         self.acs_client = CallAutomationClient(
             endpoint=config["ACS_ENDPOINT"], credential=self._credential
+        )
+        logger.warning(
+            "ACS_CONNECTION_STRING not set; falling back to DefaultAzureCredential for ACS auth"
         )
 
     async def process_incoming_call(self, events: list, host_url, config):

@@ -24,7 +24,3 @@ dependencies = [
     "azure-search-documents>=11.6.0",
     "mem0ai>=0.1.0"
 ]
-
-[tool.uv]
-# Define the virtual environment location for uv
-project_environment = ".venv"
